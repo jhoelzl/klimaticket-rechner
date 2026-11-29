@@ -39,7 +39,8 @@ A complete web app to track trips, calculate costs, and visualize statistics for
   - 🎨 Optimized colors for better readability
 - ⚡ **Quick-add buttons** – Add frequent trips instantly (pre-configured routes)
 - 🖱️ **Trip tooltip** – Hover on calendar days for trip details
-- 🔍 **Filters & search** – Filter by route, state, date
+- 🔍 **Trip analysis** – Search routes and notes; filter by date and state, sort fares, and see totals for the matching trips.
+- ✏️ **Trip correction** – Missing states and distances are highlighted; edit a trip and select its states with checkboxes.
 - ✕ **Modal UX** – Close via X button or ESC key
 - 📱 **Responsive design** – Mobile-first, works on all devices
 
