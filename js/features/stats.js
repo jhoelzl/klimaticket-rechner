@@ -130,15 +130,15 @@ function updateTicketComparison(trips) {
     const cardCost = readPrice(cardInput);
     const result = calculateTicketComparison(trips, Number(userTicketCost), salzburgCost ?? 0, cardCost ?? 0);
     const money = amount => new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'EUR' }).format(amount);
-    const showDifference = (id, cost) => {
+    const showDifference = (id, cost, reference, savedKey, extraKey) => {
         const element = document.getElementById(id);
         element.replaceChildren();
         element.classList.remove('extra-cost');
         if (cost === null || result.tripCount === 0) return;
-        const difference = Math.round(result.baseline * 100) - Math.round(cost * 100);
+        const difference = Math.round(reference * 100) - Math.round(cost * 100);
         const label = document.createElement('span');
         const amount = document.createElement('span');
-        label.textContent = t(difference < 0 ? 'comparisonExtra' : 'comparisonSaved');
+        label.textContent = t(difference < 0 ? extraKey : savedKey);
         amount.textContent = money(Math.abs(difference) / 100);
         element.classList.toggle('extra-cost', difference < 0);
         element.append(label, amount);
@@ -153,9 +153,13 @@ function updateTicketComparison(trips) {
         ? formatText('comparisonDetail', { fixed: money(salzburgCost), outside: money(result.outside) }) : '');
     setText('comparisonCardDetail', salzburgCost !== null && cardCost !== null && result.card !== null
         ? formatText('comparisonDetail', { fixed: money(salzburgCost + cardCost), outside: money(result.outside * 0.5) }) : '');
-    showDifference('comparisonAustriaSavings', result.austria);
-    showDifference('comparisonSalzburgSavings', salzburgCost !== null ? result.salzburg : null);
-    showDifference('comparisonCardSavings', salzburgCost !== null && cardCost !== null ? result.card : null);
+    const salzburgTotal = salzburgCost !== null ? result.salzburg : null;
+    const cardTotal = salzburgCost !== null && cardCost !== null ? result.card : null;
+    showDifference('comparisonAustriaSavings', result.austria, result.baseline, 'comparisonSaved', 'comparisonExtra');
+    showDifference('comparisonSalzburgSavings', salzburgTotal, result.baseline, 'comparisonSaved', 'comparisonExtra');
+    showDifference('comparisonCardSavings', cardTotal, result.baseline, 'comparisonSaved', 'comparisonExtra');
+    showDifference('comparisonSalzburgAustriaSavings', salzburgTotal, result.austria, 'comparisonSavedAustria', 'comparisonExtraAustria');
+    showDifference('comparisonCardAustriaSavings', cardTotal, result.austria, 'comparisonSavedAustria', 'comparisonExtraAustria');
     setText('comparisonMissing', result.missingStates
         ? formatText('comparisonMissing', { count: result.missingStates }) : '');
 
