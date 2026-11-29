@@ -379,25 +379,57 @@ label.required-field::after {
     margin-top: 16px;
 }
 
+.comparison-baseline {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 12px;
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.comparison-baseline > span {
+    font-weight: bold;
+}
+
+.comparison-baseline p {
+    flex-basis: 100%;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
 .comparison-option {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px 12px;
     background: var(--bg-color);
     border-radius: 8px;
     padding: 12px;
     font-size: 14px;
 }
 
-.comparison-option span {
-    color: var(--primary);
-    font-weight: bold;
-    white-space: nowrap;
+.comparison-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin-top: 8px;
 }
 
 .comparison-option small {
-    grid-column: 1 / -1;
+    display: block;
+    margin-top: 4px;
     color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.comparison-difference {
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.comparison-difference.extra-cost {
+    color: var(--danger);
 }
 
 .comparison-note, .comparison-result {

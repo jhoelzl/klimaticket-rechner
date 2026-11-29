@@ -3,6 +3,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
+const money = amount => new Intl.NumberFormat('de-AT', { style: 'currency', currency: 'EUR' })
+    .format(amount).replace(/\s/g, ' ');
+
 describe('ticket comparison', () => {
     let context;
 
@@ -14,6 +17,7 @@ describe('ticket comparison', () => {
             userStartDate: new Date(2026, 0, 1),
             userEndDate: new Date(2026, 11, 31),
             userTicketCost: 1400,
+            getLocale: () => 'de-AT',
             t: key => key,
             formatText: (key, values) => `${key} ${JSON.stringify(values)}`,
             setText: (id, value) => { dom.window.document.getElementById(id).textContent = value; }
@@ -40,11 +44,12 @@ describe('ticket comparison', () => {
     it('does not present a Salzburg result or winner when a trip has no states', () => {
         context.updateTicketComparison([{ date: '2026-06-01', cost: 100, states: [] }]);
         const doc = context.document;
-        expect(doc.getElementById('comparisonAustriaCost').textContent).toBe('€1400.00');
+        expect(doc.getElementById('comparisonAustriaCost').textContent.replace(/\s/g, ' ')).toBe(money(1400));
         expect(doc.getElementById('comparisonSalzburgCost').textContent).toBe('–');
         expect(doc.getElementById('comparisonCardCost').textContent).toBe('–');
         expect(doc.getElementById('comparisonMissing').textContent).toContain('"count":1');
         expect(doc.getElementById('comparisonWinner').textContent).toBe('');
+        expect(doc.getElementById('comparisonSalzburgSavings').textContent).toBe('');
     });
 
     it('renders tied cheapest options and rejects a missing price', () => {
@@ -57,5 +62,36 @@ describe('ticket comparison', () => {
         context.updateTicketComparison([]);
         expect(doc.getElementById('comparisonWinner').textContent).toBe('comparisonInvalid');
         expect(doc.getElementById('comparisonSalzburgCost').textContent).toBe('–');
+    });
+
+    it('shows total costs and savings relative to fares without a ticket', () => {
+        const doc = context.document;
+        const text = id => doc.getElementById(id).textContent.replace(/\s/g, ' ');
+        context.userTicketCost = 1080.8;
+        doc.getElementById('salzburgTicketCost').value = '299';
+        context.updateTicketComparison([
+            { date: '2026-03-01', cost: 931.30, states: ['Salzburg'] },
+            { date: '2026-03-02', cost: 387.88, states: ['Wien'] }
+        ]);
+        expect(text('comparisonBaselineCost')).toBe(money(1319.18));
+        expect(text('comparisonAustriaCost')).toBe(money(1080.8));
+        expect(text('comparisonAustriaSavings')).toBe(`comparisonSaved${money(238.38)}`);
+        expect(text('comparisonSalzburgCost')).toBe(money(686.88));
+        expect(text('comparisonSalzburgSavings')).toBe(`comparisonSaved${money(632.30)}`);
+        expect(text('comparisonCardCost')).toBe(money(565.94));
+        expect(text('comparisonCardSavings')).toBe(`comparisonSaved${money(753.24)}`);
+    });
+
+    it('labels extra costs rather than savings, including zero and missing data', () => {
+        const doc = context.document;
+        const text = id => doc.getElementById(id).textContent.replace(/\s/g, ' ');
+        context.userTicketCost = 100;
+        context.updateTicketComparison([{ date: '2026-06-01', cost: 100, states: ['Salzburg'] }]);
+        expect(text('comparisonAustriaSavings')).toBe(`comparisonSaved${money(0)}`);
+        expect(text('comparisonSalzburgSavings')).toBe(`comparisonExtra${money(299)}`);
+        expect(doc.getElementById('comparisonSalzburgSavings').classList.contains('extra-cost')).toBe(true);
+        context.updateTicketComparison([]);
+        expect(text('comparisonAustriaSavings')).toBe('');
+        expect(text('comparisonSalzburgSavings')).toBe('');
     });
 });
