@@ -109,6 +109,34 @@
     <div class="card">
         <h2 id="comparisonTitle">🎫 Ticket comparison</h2>
         <p id="comparisonIntro" class="section-subtitle">Costs for trips in the selected validity period, without extrapolation.</p>
+        <div class="comparison-baseline">
+            <strong id="comparisonBaselineLabel">Without a ticket: individual fares</strong>
+            <span id="comparisonBaselineCost">–</span>
+            <p id="comparisonBaselineHelp">The sum of your recorded fares without a ticket. This is the reference for savings below.</p>
+        </div>
+        <div class="comparison-list">
+            <div class="comparison-option">
+                <strong id="comparisonAustria">Klimaticket Austria</strong>
+                <div class="comparison-row"><span id="comparisonAustriaCostLabel">Total cost</span><strong id="comparisonAustriaCost">–</strong></div>
+                <small id="comparisonAustriaDetail"></small>
+                <div class="comparison-row comparison-difference" id="comparisonAustriaSavings"></div>
+            </div>
+            <div class="comparison-option">
+                <strong id="comparisonSalzburg">Klimaticket Salzburg + full fares</strong>
+                <div class="comparison-row"><span id="comparisonSalzburgCostLabel">Estimated total cost</span><strong id="comparisonSalzburgCost">–</strong></div>
+                <small id="comparisonSalzburgDetail"></small>
+                <div class="comparison-row comparison-difference" id="comparisonSalzburgSavings"></div>
+            </div>
+            <div class="comparison-option">
+                <strong id="comparisonCard">Klimaticket Salzburg + Vorteilscard</strong>
+                <div class="comparison-row"><span id="comparisonCardCostLabel">Estimated total cost</span><strong id="comparisonCardCost">–</strong></div>
+                <small id="comparisonCardDetail"></small>
+                <div class="comparison-row comparison-difference" id="comparisonCardSavings"></div>
+            </div>
+        </div>
+        <p id="comparisonWinner" class="comparison-result"></p>
+        <p id="comparisonMissing" class="comparison-note"></p>
+        <p id="comparisonMethod" class="comparison-note">Estimate: a trip's price is divided equally between its selected states. Outside Salzburg, the Vorteilscard scenario assumes 50% off every recorded fare; actual fares, operators and validity may differ.</p>
         <div class="comparison-inputs">
             <label for="salzburgTicketCost" id="salzburgTicketCostLabel">Klimaticket Salzburg (€)</label>
             <input id="salzburgTicketCost" type="number" min="0" step="0.01" value="399">
@@ -116,14 +144,6 @@
             <input id="vorteilscardCost" type="number" min="0" step="0.01" value="73">
         </div>
         <p id="comparisonPricesHelp" class="comparison-note">Annual prices are editable and stored on this device. Austria uses your configured ticket cost.</p>
-        <div class="comparison-list">
-            <div class="comparison-option"><strong id="comparisonAustria">Klimaticket Austria</strong><span id="comparisonAustriaCost">–</span><small id="comparisonAustriaDetail"></small></div>
-            <div class="comparison-option"><strong id="comparisonSalzburg">Klimaticket Salzburg + full fares</strong><span id="comparisonSalzburgCost">–</span><small id="comparisonSalzburgDetail"></small></div>
-            <div class="comparison-option"><strong id="comparisonCard">Klimaticket Salzburg + Vorteilscard</strong><span id="comparisonCardCost">–</span><small id="comparisonCardDetail"></small></div>
-        </div>
-        <p id="comparisonWinner" class="comparison-result"></p>
-        <p id="comparisonMissing" class="comparison-note"></p>
-        <p id="comparisonMethod" class="comparison-note">Estimate: a trip's price is divided equally between its selected states. Outside Salzburg, the Vorteilscard scenario assumes 50% off every recorded fare; actual fares, operators and validity may differ.</p>
     </div>
 
     <!-- Austria states overview -->
