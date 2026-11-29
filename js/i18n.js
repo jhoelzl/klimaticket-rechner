@@ -47,6 +47,27 @@ const TRANSLATIONS = {
         comparisonInvalid: 'Enter valid, non-negative ticket prices.',
         comparisonNoTrips: 'Add trips in the validity period to compare your travel.',
         tripsHeading: '📋 Your Trips',
+        tripSearchLabel: 'Search route or notes',
+        tripStateFilterLabel: 'State',
+        tripStateAll: 'All states',
+        tripDateFromLabel: 'From',
+        tripDateToLabel: 'To',
+        tripSortLabel: 'Sort by',
+        tripSortNewest: 'Newest first',
+        tripSortOldest: 'Oldest first',
+        tripSortCostHigh: 'Highest fare first',
+        tripSortCostLow: 'Lowest fare first',
+        tripFiltersReset: 'Reset filters',
+        tripFilterSummary: '{shown} of {total} trips · Fares without ticket: {cost} · Recorded distance: {distance} km',
+        tripMissingDistanceCount: '{count} without distance',
+        tripNoMatches: 'No trips match these filters.',
+        tripMissingState: 'State missing',
+        tripMissingDistance: 'Distance missing',
+        tripEditAction: 'Edit',
+        tripDeleteAction: 'Delete',
+        tripEditAria: 'Edit trip {route}',
+        tripDeleteAria: 'Delete trip {route}',
+        editTripStatesHelp: 'Select all states on this trip. Leave empty if unknown.',
         achievementsHeading: '🏆 Achievements',
         achievementsSubtitle: 'Your transit achievements',
         yearOverviewHeading: '📅 Year Overview',
@@ -260,6 +281,27 @@ const TRANSLATIONS = {
         comparisonInvalid: 'Bitte gültige, nicht negative Ticketpreise eingeben.',
         comparisonNoTrips: 'Erfasse Fahrten im Gültigkeitszeitraum für einen Vergleich.',
         tripsHeading: '📋 Deine Fahrten',
+        tripSearchLabel: 'Strecke oder Notiz suchen',
+        tripStateFilterLabel: 'Bundesland',
+        tripStateAll: 'Alle Bundesländer',
+        tripDateFromLabel: 'Von',
+        tripDateToLabel: 'Bis',
+        tripSortLabel: 'Sortieren nach',
+        tripSortNewest: 'Neueste zuerst',
+        tripSortOldest: 'Älteste zuerst',
+        tripSortCostHigh: 'Höchster Fahrpreis zuerst',
+        tripSortCostLow: 'Niedrigster Fahrpreis zuerst',
+        tripFiltersReset: 'Filter zurücksetzen',
+        tripFilterSummary: '{shown} von {total} Fahrten · Einzelfahrpreise: {cost} · Erfasste Distanz: {distance} km',
+        tripMissingDistanceCount: '{count} ohne Distanz',
+        tripNoMatches: 'Keine Fahrten entsprechen diesen Filtern.',
+        tripMissingState: 'Bundesland fehlt',
+        tripMissingDistance: 'Distanz fehlt',
+        tripEditAction: 'Bearbeiten',
+        tripDeleteAction: 'Löschen',
+        tripEditAria: 'Fahrt {route} bearbeiten',
+        tripDeleteAria: 'Fahrt {route} löschen',
+        editTripStatesHelp: 'Wähle alle Bundesländer dieser Fahrt. Wenn unbekannt, leer lassen.',
         achievementsHeading: '🏆 Erfolge',
         achievementsSubtitle: 'Deine Öffi-Erfolge',
         yearOverviewHeading: '📅 Jahresübersicht',
@@ -552,6 +594,9 @@ function applyLanguage(language) {
     setText('yearOverviewHeading', t('yearOverviewHeading'));
     setText('yearOverviewSubtitle', t('yearOverviewSubtitle'));
     setText('tripsHeading', t('tripsHeading'));
+    ['tripSearchLabel', 'tripStateFilterLabel', 'tripStateAll', 'tripDateFromLabel', 'tripDateToLabel',
+        'tripSortLabel', 'tripSortNewest', 'tripSortOldest', 'tripSortCostHigh', 'tripSortCostLow',
+        'tripFiltersReset', 'editTripStatesHelp'].forEach(id => setText(id, t(id)));
     setText('filterNoStateBtn', t('filterNoState'));
     setText('filterOutOfRangeBtn', t('filterOutOfRange'));
     setText('filterNoDistanceBtn', t('filterNoDistance'));
@@ -630,6 +675,10 @@ function applyLanguage(language) {
     renderYearOverview();
 
     const trips = allTripsForHeatmap || [];
+    updateNoStateFilterCount(trips);
+    updateOutOfRangeFilterCount(trips);
+    updateNoDistanceFilterCount(trips);
+    if (document.getElementById('tripsList')) displayTrips(trips);
     updateAchievements(trips);
     updateTicketComparison(trips);
 }

@@ -234,6 +234,29 @@
                     <button id="filterNoDistanceBtn" class="btn-secondary filter-btn">📏 Without distance</button>
                 </div>
             </div>
+        <div class="trip-filters">
+            <label for="tripSearch"><span id="tripSearchLabel">Search route or notes</span><input id="tripSearch" type="search"></label>
+            <label for="tripStateFilter"><span id="tripStateFilterLabel">State</span>
+                <select id="tripStateFilter">
+                    <option value="" id="tripStateAll">All states</option>
+                    <option>Salzburg</option><option>Wien</option><option>Niederösterreich</option>
+                    <option>Oberösterreich</option><option>Tirol</option><option>Vorarlberg</option>
+                    <option>Steiermark</option><option>Burgenland</option><option>Kärnten</option>
+                </select>
+            </label>
+            <label for="tripDateFrom"><span id="tripDateFromLabel">From</span><input id="tripDateFrom" type="date"></label>
+            <label for="tripDateTo"><span id="tripDateToLabel">To</span><input id="tripDateTo" type="date"></label>
+            <label for="tripSort"><span id="tripSortLabel">Sort by</span>
+                <select id="tripSort">
+                    <option value="newest" id="tripSortNewest">Newest first</option>
+                    <option value="oldest" id="tripSortOldest">Oldest first</option>
+                    <option value="costHigh" id="tripSortCostHigh">Highest fare first</option>
+                    <option value="costLow" id="tripSortCostLow">Lowest fare first</option>
+                </select>
+            </label>
+            <button type="button" class="trip-filter-reset" id="tripFiltersReset">Reset filters</button>
+        </div>
+        <p id="tripFilterSummary" class="trip-filter-summary" aria-live="polite"></p>
         <div class="trips-list" id="tripsList">
                 <p class="empty-state">No trips added yet</p>
         </div>
@@ -419,18 +442,21 @@
             <label class="required-field field-spacing-top-sm" id="editTripRouteLabel" for="editTripRoute">Route:</label>
             <input type="text" id="editTripRoute" placeholder="Salzburg - Vienna" required>
 
-            <label class="required-field field-spacing-top-sm" id="editTripStatesLabel" for="editTripStates">State(s):</label>
-            <select id="editTripStates" multiple class="multi-select" required>
-                <option value="Salzburg">Salzburg</option>
-                <option value="Wien">Wien</option>
-                <option value="Niederösterreich">Niederösterreich</option>
-                <option value="Oberösterreich">Oberösterreich</option>
-                <option value="Tirol">Tirol</option>
-                <option value="Vorarlberg">Vorarlberg</option>
-                <option value="Steiermark">Steiermark</option>
-                <option value="Burgenland">Burgenland</option>
-                <option value="Kärnten">Kärnten</option>
-            </select>
+            <fieldset class="edit-states" id="editTripStates">
+                <legend id="editTripStatesLabel">State(s)</legend>
+                <p id="editTripStatesHelp">Select all states on this trip.</p>
+                <div class="edit-states-grid">
+                    <label><input type="checkbox" value="Salzburg"> Salzburg</label>
+                    <label><input type="checkbox" value="Wien"> Wien</label>
+                    <label><input type="checkbox" value="Niederösterreich"> Niederösterreich</label>
+                    <label><input type="checkbox" value="Oberösterreich"> Oberösterreich</label>
+                    <label><input type="checkbox" value="Tirol"> Tirol</label>
+                    <label><input type="checkbox" value="Vorarlberg"> Vorarlberg</label>
+                    <label><input type="checkbox" value="Steiermark"> Steiermark</label>
+                    <label><input type="checkbox" value="Burgenland"> Burgenland</label>
+                    <label><input type="checkbox" value="Kärnten"> Kärnten</label>
+                </div>
+            </fieldset>
 
             <label class="required-field field-spacing-top-sm" id="editTripCostLabel" for="editTripCost">Cost (EUR):</label>
             <input type="number" id="editTripCost" placeholder="5.00" step="0.01" min="0" required>

@@ -122,6 +122,28 @@ function initEventListeners() {
     bindClick('filterNoStateBtn', toggleNoStateFilter);
     bindClick('filterOutOfRangeBtn', toggleOutOfRangeFilter);
     bindClick('filterNoDistanceBtn', toggleNoDistanceFilter);
+    ['tripSearch', 'tripStateFilter', 'tripDateFrom', 'tripDateTo', 'tripSort'].forEach(id => {
+        const input = document.getElementById(id);
+        if (input) input.addEventListener('input', () => displayTrips(allTripsForHeatmap));
+    });
+    bindClick('tripFiltersReset', () => {
+        ['tripSearch', 'tripStateFilter', 'tripDateFrom', 'tripDateTo'].forEach(id => {
+            document.getElementById(id).value = '';
+        });
+        document.getElementById('tripSort').value = 'newest';
+        showOnlyNoState = false;
+        showOnlyOutOfRange = false;
+        showOnlyNoDistance = false;
+        ['filterNoStateBtn', 'filterOutOfRangeBtn', 'filterNoDistanceBtn'].forEach(id => {
+            const button = document.getElementById(id);
+            button.style.background = '';
+            button.style.color = '';
+        });
+        updateNoStateFilterCount(allTripsForHeatmap);
+        updateOutOfRangeFilterCount(allTripsForHeatmap);
+        updateNoDistanceFilterCount(allTripsForHeatmap);
+        displayTrips(allTripsForHeatmap);
+    });
 
     document.querySelectorAll('[data-quick="main"]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -735,15 +757,9 @@ async function editTrip(id) {
     document.getElementById('editTripDistance').value = trip.distance || '';
     document.getElementById('editTripNotes').value = trip.notes || '';
 
-    const statesSelect = document.getElementById('editTripStates');
-    statesSelect.value = '';
-    if (trip.states && Array.isArray(trip.states)) {
-        Array.from(statesSelect.options).forEach(option => {
-            option.selected = trip.states.includes(option.value);
-        });
-    } else {
-        document.querySelector('#editTripStates option[value="Salzburg"]').selected = true;
-    }
+    document.querySelectorAll('#editTripStates input').forEach(input => {
+        input.checked = Array.isArray(trip.states) && trip.states.includes(input.value);
+    });
 
     document.getElementById('editTripModal').classList.add('active');
 }
@@ -759,8 +775,7 @@ async function submitEditTrip(e) {
     const distance = document.getElementById('editTripDistance').value.trim() ? parseFloat(document.getElementById('editTripDistance').value) : null;
     const notes = document.getElementById('editTripNotes').value.trim();
 
-    const statesSelect = document.getElementById('editTripStates');
-    const states = Array.from(statesSelect.selectedOptions).map(opt => opt.value);
+    const states = Array.from(document.querySelectorAll('#editTripStates input:checked')).map(input => input.value);
 
     if (!date || !route || !cost || cost <= 0) {
         showToast(t('fillRequiredFields'), 'error');
@@ -773,10 +788,10 @@ async function submitEditTrip(e) {
         cost: parseFloat(cost.toFixed(2)),
         distance: distance,
         notes,
-        states: states.length > 0 ? states : ['Salzburg']
+        states
     };
 
-    const storageTrip = prepareTripForStorage(updatedTrip);
+    const storageTrip = { ...prepareTripForStorage(updatedTrip), bundeslaender: states };
 
     try {
         if (currentUser) {
@@ -789,13 +804,9 @@ async function submitEditTrip(e) {
         } else {
             const trips = getLocalTrips();
             const index = trips.findIndex(t => t.id === currentEditTrip.id);
-            if (index !== -1) {
-                trips[index] = {
-                    ...trips[index],
-                    ...storageTrip
-                };
-                localStorage.setItem('trips', JSON.stringify(trips));
-            }
+            if (index === -1) throw new Error(t('tripNotFound'));
+            trips[index] = { ...trips[index], ...updatedTrip, ...storageTrip };
+            localStorage.setItem('trips', JSON.stringify(trips));
         }
 
         showToast(formatText('tripUpdated', { route }));
@@ -809,68 +820,78 @@ async function submitEditTrip(e) {
 
 function displayTrips(trips) {
     const tripsList = document.getElementById('tripsList');
+    const search = document.getElementById('tripSearch').value.trim().toLocaleLowerCase();
+    const state = document.getElementById('tripStateFilter').value;
+    const from = document.getElementById('tripDateFrom').value;
+    const to = document.getElementById('tripDateTo').value;
+    const sort = document.getElementById('tripSort').value;
+    const hasStates = trip => Array.isArray(trip.states) && trip.states.length > 0;
+    const hasDistance = trip => Number(trip.distance) > 0;
+    const filtered = trips.filter(trip => {
+        const matchesSearch = `${trip.route} ${trip.notes || ''}`.toLocaleLowerCase().includes(search);
+        return matchesSearch && (!state || (hasStates(trip) && trip.states.includes(state)))
+            && (!from || trip.date >= from) && (!to || trip.date <= to)
+            && (!showOnlyNoState || !hasStates(trip))
+            && (!showOnlyOutOfRange || !isValidTrip(trip))
+            && (!showOnlyNoDistance || !hasDistance(trip));
+    });
+    filtered.sort((a, b) => {
+        if (sort === 'oldest') return a.date.localeCompare(b.date);
+        if (sort === 'costHigh') return Number(b.cost) - Number(a.cost);
+        if (sort === 'costLow') return Number(a.cost) - Number(b.cost);
+        return b.date.localeCompare(a.date);
+    });
 
-    if (trips.length === 0) {
-        tripsList.innerHTML = `<p style="color: #999; text-align: center; padding: 20px;">${t('noTrips')}</p>`;
+    const cost = filtered.reduce((sum, trip) => sum + Number(trip.cost), 0);
+    const distance = filtered.reduce((sum, trip) => sum + (hasDistance(trip) ? Number(trip.distance) : 0), 0);
+    const missingDistance = filtered.filter(trip => !hasDistance(trip)).length;
+    const summary = formatText('tripFilterSummary', {
+        shown: filtered.length, total: trips.length,
+        cost: new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'EUR' }).format(cost),
+        distance: new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 1 }).format(distance)
+    });
+    setText('tripFilterSummary', summary + (missingDistance ? ` · ${formatText('tripMissingDistanceCount', { count: missingDistance })}` : ''));
+
+    tripsList.replaceChildren();
+    if (filtered.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = t(trips.length ? 'tripNoMatches' : 'noTrips');
+        tripsList.append(empty);
         return;
     }
 
-    let filtered = trips;
-    if (showOnlyNoState) {
-        filtered = trips.filter(trip => !trip.states || trip.states.length === 0);
-        if (filtered.length === 0) {
-            tripsList.innerHTML = `<p style="color: #999; text-align: center; padding: 20px;">${t('allTripsHaveState')}</p>`;
-            return;
-        }
-    }
-
-    if (showOnlyOutOfRange) {
-        filtered = filtered.filter(trip => !isValidTrip(trip));
-        if (filtered.length === 0) {
-            tripsList.innerHTML = `<p style="color: #999; text-align: center; padding: 20px;">${t('noOutOfRangeTrips')}</p>`;
-            return;
-        }
-    }
-
-    if (showOnlyNoDistance) {
-        filtered = filtered.filter(trip => !trip.distance || trip.distance <= 0);
-        if (filtered.length === 0) {
-            tripsList.innerHTML = `<p style="color: #999; text-align: center; padding: 20px;">${t('allTripsHaveDistance')}</p>`;
-            return;
-        }
-    }
-
-    const sorted = [...filtered].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    tripsList.innerHTML = sorted.map(trip => {
-        const valid = isValidTrip(trip);
-        const badge = valid ? '' : `<span style="display: inline-block; background: #f44336; color: white; font-size: 10px; padding: 2px 6px; border-radius: 3px; margin-left: 6px;">${t('outOfRangeBadge')}</span>`;
-
-        let statesText = '';
-        if (trip.states && Array.isArray(trip.states) && trip.states.length > 0) {
-            statesText = `<div style="font-size: 11px; color: #888; margin-top: 3px;">📍 ${trip.states.join(', ')}`;
-            if (trip.distance) {
-                statesText += ` • 📏 ${trip.distance} km`;
-            }
-            statesText += `</div>`;
-        }
-
-        return `
-        <div class="trip-item" style="${valid ? '' : 'opacity: 0.6; background: #fff5f5;'}">
-            <div class="trip-info">
-                <div class="trip-date">${formatDate(trip.date)}${badge}</div>
-                <div><strong>${trip.route}</strong></div>
-                ${trip.notes ? `<div style="font-size: 12px; color: #666;">${trip.notes}</div>` : ''}
-                ${statesText}
-            </div>
-            <div style="display: flex; align-items: center; gap: 8px;">
-                <div class="trip-cost">€${trip.cost.toFixed(2)}</div>
-                <button class="trip-delete trip-edit" data-id="${trip.id}" style="background: var(--secondary); padding: 6px 10px;">✏️</button>
-                <button class="trip-delete" data-id="${trip.id}">✕</button>
-            </div>
-        </div>
-    `;
-    }).join('');
+    const addText = (parent, tag, className, value) => {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = value;
+        parent.append(element);
+        return element;
+    };
+    filtered.forEach(trip => {
+        const item = document.createElement('div');
+        item.className = `trip-item${isValidTrip(trip) ? '' : ' out-of-range'}`;
+        const info = addText(item, 'div', 'trip-info', '');
+        addText(info, 'div', 'trip-date', formatDate(trip.date) + (isValidTrip(trip) ? '' : ` · ${t('outOfRangeBadge')}`));
+        addText(info, 'strong', '', trip.route);
+        if (trip.notes) addText(info, 'div', 'trip-details', trip.notes);
+        addText(info, 'div', hasStates(trip) ? 'trip-details' : 'trip-details trip-warning',
+            hasStates(trip) ? `📍 ${trip.states.join(', ')}` : t('tripMissingState'));
+        addText(info, 'div', hasDistance(trip) ? 'trip-details' : 'trip-details trip-warning',
+            hasDistance(trip) ? `📏 ${trip.distance} km` : t('tripMissingDistance'));
+        const actions = addText(item, 'div', 'trip-item-actions', '');
+        addText(actions, 'div', 'trip-cost', new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'EUR' }).format(Number(trip.cost)));
+        const buttons = addText(actions, 'div', 'trip-buttons', '');
+        const edit = addText(buttons, 'button', 'trip-edit', t('tripEditAction'));
+        edit.type = 'button';
+        edit.dataset.id = trip.id;
+        edit.setAttribute('aria-label', formatText('tripEditAria', { route: trip.route }));
+        const remove = addText(buttons, 'button', 'trip-delete', t('tripDeleteAction'));
+        remove.type = 'button';
+        remove.dataset.id = trip.id;
+        remove.setAttribute('aria-label', formatText('tripDeleteAria', { route: trip.route }));
+        tripsList.append(item);
+    });
 }
 
 function initApp() {
