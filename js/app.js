@@ -157,6 +157,19 @@ function initEventListeners() {
     bindClick('settingsCancelBtn', closeSettingsModal);
     bindSubmit('settingsForm', submitSettings);
 
+    ['salzburgTicketCost', 'vorteilscardCost'].forEach(id => {
+        const input = document.getElementById(id);
+        if (!input) return;
+        const saved = localStorage.getItem(id);
+        if (saved !== null) input.value = saved;
+        input.addEventListener('input', () => {
+            if (input.value !== '' && input.validity.valid && Number.isFinite(input.valueAsNumber)) {
+                localStorage.setItem(id, input.value);
+            }
+            updateTicketComparison(allTripsForHeatmap);
+        });
+    });
+
     bindClick('editTripModalCloseBtn', closeEditTripModal);
     bindClick('editTripCancelBtn', closeEditTripModal);
     bindSubmit('editTripForm', submitEditTrip);

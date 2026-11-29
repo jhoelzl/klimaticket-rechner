@@ -91,6 +91,74 @@ function updateCarbonStats(trips) {
     }
 }
 
+function calculateTicketComparison(trips, austriaCost, salzburgCost, cardCost) {
+    const validTrips = trips.filter(isValidTrip);
+    let outside = 0;
+    let missingStates = 0;
+    let baseline = 0;
+
+    validTrips.forEach(trip => {
+        const cost = Number(trip.cost);
+        baseline += cost;
+        const states = Array.isArray(trip.states) ? [...new Set(trip.states.filter(Boolean))] : [];
+        if (states.length === 0) {
+            missingStates++;
+        } else {
+            outside += cost * (states.length - (states.includes('Salzburg') ? 1 : 0)) / states.length;
+        }
+    });
+
+    return {
+        tripCount: validTrips.length,
+        baseline,
+        missingStates,
+        outside,
+        austria: austriaCost,
+        salzburg: missingStates ? null : salzburgCost + outside,
+        card: missingStates ? null : salzburgCost + cardCost + outside * 0.5
+    };
+}
+
+function updateTicketComparison(trips) {
+    const salzburgInput = document.getElementById('salzburgTicketCost');
+    const cardInput = document.getElementById('vorteilscardCost');
+    if (!salzburgInput || !cardInput) return;
+
+    const readPrice = input => input.value !== '' && input.validity.valid && Number.isFinite(input.valueAsNumber)
+        ? input.valueAsNumber : null;
+    const salzburgCost = readPrice(salzburgInput);
+    const cardCost = readPrice(cardInput);
+    const result = calculateTicketComparison(trips, Number(userTicketCost), salzburgCost ?? 0, cardCost ?? 0);
+    const money = amount => '€' + amount.toFixed(2);
+    setText('comparisonAustriaCost', money(result.austria));
+    setText('comparisonAustriaDetail', formatText('comparisonBaseline', { amount: result.baseline.toFixed(2) }));
+    setText('comparisonSalzburgCost', salzburgCost !== null && result.salzburg !== null ? money(result.salzburg) : '–');
+    setText('comparisonCardCost', salzburgCost !== null && cardCost !== null && result.card !== null ? money(result.card) : '–');
+    setText('comparisonSalzburgDetail', salzburgCost !== null && result.salzburg !== null
+        ? formatText('comparisonDetail', { fixed: salzburgCost.toFixed(2), outside: result.outside.toFixed(2) }) : '');
+    setText('comparisonCardDetail', salzburgCost !== null && cardCost !== null && result.card !== null
+        ? formatText('comparisonDetail', { fixed: (salzburgCost + cardCost).toFixed(2), outside: (result.outside * 0.5).toFixed(2) }) : '');
+    setText('comparisonMissing', result.missingStates
+        ? formatText('comparisonMissing', { count: result.missingStates }) : '');
+
+    if (salzburgCost === null || cardCost === null) {
+        setText('comparisonWinner', t('comparisonInvalid'));
+    } else if (result.tripCount === 0) {
+        setText('comparisonWinner', t('comparisonNoTrips'));
+    } else if (result.missingStates) {
+        setText('comparisonWinner', '');
+    } else {
+        const options = [
+            [t('comparisonAustria'), result.austria],
+            [t('comparisonSalzburg'), result.salzburg],
+            [t('comparisonCard'), result.card]
+        ];
+        const lowest = Math.min(...options.map(option => Math.round(option[1] * 100)));
+        const cheapest = options.filter(option => Math.round(option[1] * 100) === lowest).map(option => option[0]);
+        setText('comparisonWinner', formatText('comparisonCheapest', { options: cheapest.join(' / ') }));
+    }
+}
+
 function updateStats(trips) {
     const validTrips = trips.filter(trip => isValidTrip(trip));
     const totalCost = validTrips.reduce((sum, trip) => sum + trip.cost, 0);
@@ -146,6 +214,7 @@ function updateStats(trips) {
     }
 
     generateHeatmap(trips);
+    updateTicketComparison(trips);
     generateStatesHeatmap(validTrips);
     updateCarbonStats(trips);
 }

@@ -22,6 +22,21 @@ const TRANSLATIONS = {
         averageKmLabel: 'Average per trip',
         savingsLabelPositive: 'Savings with Klimaticket',
         savingsLabelNegative: 'Remaining travel costs',
+        comparisonTitle: '🎫 Ticket comparison',
+        comparisonIntro: 'Costs for trips in the selected validity period, without extrapolation.',
+        salzburgTicketCostLabel: 'Klimaticket Salzburg (€)',
+        vorteilscardCostLabel: 'ÖBB Vorteilscard (€)',
+        comparisonPricesHelp: 'Annual prices are editable and stored on this device. Austria uses your configured ticket cost.',
+        comparisonAustria: 'Klimaticket Austria',
+        comparisonSalzburg: 'Klimaticket Salzburg + full fares',
+        comparisonCard: 'Klimaticket Salzburg + Vorteilscard',
+        comparisonMethod: 'Estimate: a trip’s price is divided equally between its selected states. Outside Salzburg, the Vorteilscard scenario assumes 50% off every recorded fare; actual fares, operators and validity may differ. Check the states on quick-added trips.',
+        comparisonDetail: 'Ticket(s): €{fixed} + outside Salzburg: €{outside}',
+        comparisonBaseline: 'Without tickets: €{amount}',
+        comparisonCheapest: 'Lowest cost: {options}',
+        comparisonMissing: '{count} trip(s) have no state. Add states to compare the Salzburg options.',
+        comparisonInvalid: 'Enter valid, non-negative ticket prices.',
+        comparisonNoTrips: 'Add trips in the validity period to compare your travel.',
         tripsHeading: '📋 Your Trips',
         achievementsHeading: '🏆 Achievements',
         achievementsSubtitle: 'Your transit achievements',
@@ -211,6 +226,21 @@ const TRANSLATIONS = {
         averageKmLabel: 'Ø pro Fahrt',
         savingsLabelPositive: 'Ersparnis mit Klimaticket',
         savingsLabelNegative: 'Noch benötigte Fahrkosten',
+        comparisonTitle: '🎫 Ticketvergleich',
+        comparisonIntro: 'Kosten für Fahrten im eingestellten Gültigkeitszeitraum, ohne Hochrechnung.',
+        salzburgTicketCostLabel: 'Klimaticket Salzburg (€)',
+        vorteilscardCostLabel: 'ÖBB Vorteilscard (€)',
+        comparisonPricesHelp: 'Jahrespreise sind änderbar und werden auf diesem Gerät gespeichert. Für Österreich gilt dein eingestellter Ticketpreis.',
+        comparisonAustria: 'Klimaticket Österreich',
+        comparisonSalzburg: 'Klimaticket Salzburg + Einzelfahrten',
+        comparisonCard: 'Klimaticket Salzburg + Vorteilscard',
+        comparisonMethod: 'Schätzung: Der Fahrpreis wird gleichmäßig auf die eingetragenen Bundesländer aufgeteilt. Außerhalb Salzburgs werden mit Vorteilscard 50 % Rabatt auf alle erfassten Fahrpreise angenommen; tatsächliche Tarife, Anbieter und Gültigkeit können abweichen. Prüfe die Bundesländer bei Schnellfahrten.',
+        comparisonDetail: 'Ticket(s): €{fixed} + außerhalb Salzburgs: €{outside}',
+        comparisonBaseline: 'Ohne Tickets: €{amount}',
+        comparisonCheapest: 'Günstigste Option: {options}',
+        comparisonMissing: 'Bei {count} Fahrt(en) fehlt das Bundesland. Ergänze es für den Salzburg-Vergleich.',
+        comparisonInvalid: 'Bitte gültige, nicht negative Ticketpreise eingeben.',
+        comparisonNoTrips: 'Erfasse Fahrten im Gültigkeitszeitraum für einen Vergleich.',
         tripsHeading: '📋 Deine Fahrten',
         achievementsHeading: '🏆 Erfolge',
         achievementsSubtitle: 'Deine Öffi-Erfolge',
@@ -476,6 +506,9 @@ function applyLanguage(language) {
     setText('heatmapLegendLess', t('heatmapLegendLess'));
     setText('heatmapLegendMore', t('heatmapLegendMore'));
     setText('statsTitle', t('statsTitle'));
+    ['comparisonTitle', 'comparisonIntro', 'salzburgTicketCostLabel', 'vorteilscardCostLabel',
+        'comparisonPricesHelp', 'comparisonAustria', 'comparisonSalzburg', 'comparisonCard',
+        'comparisonMethod'].forEach(id => setText(id, t(id)));
     setText('validUntilLabel', t('validUntilLabel'));
     setText('validityLabel', t('validityLabel'));
     setText('tripCountLabel', t('tripCountLabel'));
@@ -578,6 +611,7 @@ function applyLanguage(language) {
 
     const trips = allTripsForHeatmap || [];
     updateAchievements(trips);
+    updateTicketComparison(trips);
 }
 
 function getAchievementName(id) {

@@ -13,6 +13,7 @@ A complete web app to track trips, calculate costs, and visualize statistics for
 - 📅 **12-month year overview** – All months at a glance with stats.
 - 📈 **Monthly trends** – Trips and costs by month.
 - 🗺️ **States overview** – Emoji cards for all 9 Austrian states.
+- 🎫 **Ticket comparison** – Compare Austria with Salzburg plus full fares or an ÖBB Vorteilscard for trips in the selected validity period.
 - 📋 **Top 10 routes** – Your most frequent routes.
 - 📄 **PDF export** – Professional summary with all statistics.
 - 🏆 **Achievements system** – 12 Austria-themed badges (Obus Fan, S-Bahn Pro, State Hopper, etc.)
@@ -48,6 +49,18 @@ A complete web app to track trips, calculate costs, and visualize statistics for
 - 📅 **Set validity period** – Start/end dates for ticket validity
 - ⏰ **Automatic countdown** – Days remaining until expiry
 - 🌓 **Dark mode** – Toggle with automatic system detection
+
+The ticket comparison uses editable annual Salzburg and Vorteilscard prices
+(initially €399 and €73, respectively), stored on the current device. It uses
+the configured Austria ticket price and the same validity period for all three
+options, without extrapolating partial years. For each trip, the recorded full
+fare is divided equally between its selected states; the non-Salzburg share is
+the estimated additional fare. The Vorteilscard scenario assumes a 50% discount
+on that entire share. Actual prices, eligible services, ticket boundaries and
+discounts can differ; check the states assigned to quick-added trips. Trips
+without states prevent a Salzburg comparison until their states are supplied.
+Standard price references: [Salzburg CLASSIC](https://salzburg-verkehr.at/tickets-preise/zeitkarten/klimaticketsalzburg/)
+and [ÖBB Vorteilscard](https://vorteilscard.oebb.at/en/tickets-kundenkarten/kundenkarten/vorteilscard).
 
 ---
 
