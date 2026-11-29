@@ -355,6 +355,64 @@ label.required-field::after {
     line-height: 1.4;
 }
 
+.comparison-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    align-items: center;
+    margin-top: 16px;
+    font-size: 14px;
+}
+
+.comparison-inputs input {
+    width: 100px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--card-bg);
+    color: var(--text-color);
+}
+
+.comparison-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.comparison-option {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    background: var(--bg-color);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.comparison-option span {
+    color: var(--primary);
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.comparison-option small {
+    grid-column: 1 / -1;
+    color: var(--text-secondary);
+}
+
+.comparison-note, .comparison-result {
+    margin-top: 12px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.comparison-result {
+    color: var(--primary);
+    font-size: 14px;
+    font-weight: bold;
+}
+
 .progress-bar {
     background: #ddd;
     height: 8px;
