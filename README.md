@@ -57,8 +57,9 @@ options, without extrapolating partial years. For each trip, the recorded full
 fare is divided equally between its selected states; the non-Salzburg share is
 the estimated additional fare. The Vorteilscard scenario assumes a 50% discount
 on that entire share. The comparison displays each option's total and its savings
-or additional cost against the recorded fares without a ticket; it does not track
-actual payments. Actual prices, eligible services, ticket boundaries and
+or additional cost against the recorded fares without a ticket and, for the
+Salzburg options, against the Austria ticket; it does not track actual payments.
+Actual prices, eligible services, ticket boundaries and
 discounts can differ; check the states assigned to quick-added trips. Trips
 without states prevent a Salzburg comparison until their states are supplied.
 Standard price references: [Salzburg CLASSIC](https://salzburg-verkehr.at/tickets-preise/zeitkarten/klimaticketsalzburg/)
