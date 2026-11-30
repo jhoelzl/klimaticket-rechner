@@ -30,7 +30,7 @@
   },
   "homepage": "https://github.com/jhoelzl/klimaticket-rechner#readme",
   "devDependencies": {
-    "@capacitor/cli": "^8.6.2",
+    "@capacitor/cli": "^8.6.3",
     "@vitest/coverage-v8": "^4.1.12",
     "@vitest/ui": "^4.1.11",
     "eslint": "^9.39.5",
