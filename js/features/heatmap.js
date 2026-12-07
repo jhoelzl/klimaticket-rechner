@@ -142,6 +142,15 @@ function jumpToMonth(year, month) {
     document.querySelector('.heatmap-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function showTripTooltip(event, dateStr) {
     const tooltip = document.getElementById('tripTooltip');
     const trips = allTripsForHeatmap.filter(trip => trip.date === dateStr);
@@ -154,14 +163,14 @@ function showTripTooltip(event, dateStr) {
     const validTrips = trips.filter(trip => isValidTrip(trip));
     const invalidTrips = trips.filter(trip => !isValidTrip(trip));
 
-    let content = `<div class="trip-tooltip-header">${dateStr}</div>`;
+    let content = `<div class="trip-tooltip-header">${escapeHtml(dateStr)}</div>`;
 
     if (validTrips.length > 0) {
         const totalKm = validTrips.reduce((sum, trip) => sum + (trip.distance || 0), 0);
         validTrips.forEach(trip => {
             content += `
                 <div class="trip-tooltip-item">
-                    <span class="trip-tooltip-route">${trip.route}</span>
+                    <span class="trip-tooltip-route">${escapeHtml(trip.route)}</span>
                     <span class="trip-tooltip-cost">€${trip.cost.toFixed(2)}</span>
                     ${trip.distance ? `<span class="trip-tooltip-km">${Math.round(trip.distance)} km</span>` : ''}
                 </div>
@@ -176,7 +185,7 @@ function showTripTooltip(event, dateStr) {
         invalidTrips.forEach(trip => {
             content += `
                 <div class="trip-tooltip-item trip-tooltip-invalid">
-                    <span class="trip-tooltip-route">${trip.route} ⚠️</span>
+                    <span class="trip-tooltip-route">${escapeHtml(trip.route)} ⚠️</span>
                     <span class="trip-tooltip-cost">€${trip.cost.toFixed(2)}</span>
                     ${trip.distance ? `<span class="trip-tooltip-km">${Math.round(trip.distance)} km</span>` : ''}
                 </div>
